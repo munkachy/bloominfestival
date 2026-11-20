@@ -127,6 +127,29 @@
   </div>
 </footer>
 
+<!-- Holiday notice (Rachael Stover, 20 Nov 2026). Shows once per visit until the end of 4 Dec 2026, then never; remove after that. -->
+<dialog id="bf-notice" class="bf-notice" aria-labelledby="bf-notice-title">
+  <h2 id="bf-notice-title">A note for applicants</h2>
+  <p>Thank you for your vendor application. Due to the holiday week, you will receive feedback the week of November&nbsp;30th&ndash;December&nbsp;4th.</p>
+  <form method="dialog"><button class="bf-btn bf-btn-honey" autofocus>OK</button></form>
+</dialog>
+<style>
+  .bf-notice { max-width: min(30rem, calc(100vw - 32px)); padding: 28px 26px 24px; border: 1px solid var(--bf-rule); border-radius: 18px; background: var(--bf-card); color: var(--bf-ink); text-align: center; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+  .bf-notice::backdrop { background: rgba(18, 24, 22, .55); }
+  .bf-notice h2 { margin: 0 0 10px; font: 400 1.5rem/1.2 var(--bf-display); color: var(--bf-teal); }
+  .bf-notice p { margin: 0 0 20px; font: 400 1.05rem/1.55 var(--bf-body); }
+  @media (prefers-color-scheme: dark) { .bf-notice h2 { color: var(--bf-mint); } }
+</style>
+<script>
+  (function () {
+    var box = document.getElementById('bf-notice');
+    if (!box || !box.showModal || Date.now() >= Date.parse('2026-12-05T00:00:00-06:00')) return;
+    try { if (sessionStorage.getItem('bf-notice-seen')) return; } catch (e) {}
+    box.addEventListener('close', function () { try { sessionStorage.setItem('bf-notice-seen', '1'); } catch (e) {} });
+    box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+    box.showModal();
+  })();
+</script>
 <script src="/assets/bf.js"></script>
 <script>
   (function () {
