@@ -15,7 +15,10 @@
  *
  * Actions: hello, publicmap, submit (public form); init, recoveryKeyring, recover (setup and recovery);
  * login, dump, photo, put, putMap, publish, removeApp, importMany, settings, rekey, syncKey, getPayments (team);
- * putPayments (the office Mac, with its sync key).
+ * putPayments, orderNote, ticketMail (the office Mac, with its sync key).
+ *
+ * ticketMail is the one action that carries personal details: a ticket buyer's own email with their sweepstakes
+ * tickets (PDF), sent for the office Mac until it can send from Microsoft 365. Nothing of it is stored here.
  */
 
 const FOLDER_NAME = "Bloomin' Festival vault (locked data, do not edit)";
@@ -63,6 +66,7 @@ function handle_(q, e) {
       case 'getPayments': return out_(teamOnly_(q, function () { return Object.assign({ ok: true }, payments_()); }));
       case 'putPayments': return out_(putPayments_(q));
       case 'orderNote': return out_(orderNote_(q));
+      case 'ticketMail': return out_(ticketMail_(q));
       default: return out_({ ok: true, service: "Bloomin' Festival mailbox", ready: !!readJson_('keyring.json', null) });
     }
   } catch (err) {
@@ -410,6 +414,37 @@ function orderNote_(q) {
       "The buyer's name, email and address are on the office page (log in): https://br.taile138aa.ts.net/online-gifts\n"
   });
   return { ok: true };
+}
+
+// A ticket buyer's email with their sweepstakes tickets attached (PDF), or the office's daily print copy.
+// Sent by the office Mac with its sync key, only until the Mac can send from Microsoft 365. This one carries personal
+// details (the buyer's name and address are on the tickets): a deliberate, temporary exception. Nothing is kept here.
+// { sync, to: [addresses], subject, text, replyTo, filename, pdf: base64 }
+function ticketMail_(q) {
+  var cache = CacheService.getScriptCache();
+  var fails = Number(cache.get('syncfails') || 0);
+  if (fails >= FAILS_ALLOWED) return { error: 'paused' };
+  var want = PropertiesService.getScriptProperties().getProperty('SYNC_HASH');
+  if (!want || sha256Hex_(String(q.sync || '')) !== want) {
+    cache.put('syncfails', String(fails + 1), 900);
+    return { error: 'wrong-sync-key' };
+  }
+  var email = /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/;
+  var to = Array.isArray(q.to) ? q.to.map(String) : [];
+  if (!to.length || to.length > 5 || !to.every(function (a) { return email.test(a); })) return { error: 'bad-to' };
+  var subject = String(q.subject || '').slice(0, 200), text = String(q.text || '').slice(0, 20000);
+  var pdf = String(q.pdf || '');
+  if (!subject || !pdf || pdf.length > 15 * 1024 * 1024) return { error: 'bad-request' };
+  if (MailApp.getRemainingDailyQuota() < to.length) return { error: 'quota' };
+  var name = String(q.filename || 'tickets.pdf').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 80) || 'tickets.pdf';
+  if (!/\.pdf$/i.test(name)) name += '.pdf';
+  var msg = {
+    to: to.join(','), subject: subject, body: text, name: "Bloomin' Festival",
+    attachments: [Utilities.newBlob(Utilities.base64Decode(pdf), 'application/pdf', name)]
+  };
+  if (email.test(String(q.replyTo || ''))) msg.replyTo = String(q.replyTo);
+  MailApp.sendEmail(msg);
+  return { ok: true, sent: true };   // "sent" tells the Mac this version knows ticketMail
 }
 
 function payments_() {

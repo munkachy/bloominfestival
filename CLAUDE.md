@@ -36,6 +36,7 @@ matching section here in the same commit, so the next session can start from thi
   then the user pastes it into script.google.com and deploys a **new version** of the same deployment (the URL stays).
   `hello` → `{ready}`; actions are listed at the top of `handle_`.
 - `orderNote` (sync key): the office Mac's note to the office when a ticket order is paid. Only the total, sheet count, gift amount and status; sent to its own Notices list (Desk → Settings, script property `NOTIFY_ORDERS`, falling back to `NOTIFY` until saved). Subjects are marked [Ticket order] / [Vendor application].
+- `ticketMail` (sync key): a ticket buyer's email with their ticket PDF, or the office's daily print copy, sent for the office Mac until it can send from Microsoft 365. Carries personal details (see "Ticket orders"); stores nothing.
 - The team password was created by the user on 30 Oct 2026. Notification addresses are set in the Desk's Settings tab.
 - The festival year rolls over automatically each May (`SEASON` in `vault.js`). Each year, update the dates, fees and
   deadline written in the pages (exhibitor page, the form's header, `map/`, the poster subtitle in `team-map.js`).
@@ -90,8 +91,12 @@ matching section here in the same commit, so the next session can start from thi
   account ("Blackbaud Merchant Services - Annual Appeal", **live**: real charges).
 - **Deliberate exception to "nothing personal leaves the browser":** the buyer's name, email, phone and address are
   sent over HTTPS to the development office's betterBB server on the office Mac (`https://br.taile138aa.ts.net`,
-  Tailscale Funnel), because the gift has to be recorded in Raiser's Edge. They are never sent to the mailbox or kept
-  in this repo or the browser. The Mac must be on for orders to work; if it isn't, the form says to call the office.
+  Tailscale Funnel), because the gift has to be recorded in Raiser's Edge. They are never kept in this repo or the
+  browser. **Second exception (Dec 2026, until Microsoft 365 sending is set up on the betterBB side):** the buyer's
+  own email with their digital sweepstakes tickets (a PDF with their name, address, phone and email, and their
+  O- ticket numbers), and the office's daily print copy of all online tickets, are sent through the mailbox's
+  `ticketMail` action, so those details pass through Google (Apps Script `MailApp`). The mailbox stores none of it.
+  Once betterBB sends from Microsoft 365, the Mac stops using `ticketMail`. The Mac must be on for orders to work; if it isn't, the form says to call the office.
 - Flow: `POST /give/web/start` (server works out the amount; the browser's total is display only) → Blackbaud pop-up
   → `POST /give/web/complete` (server captures exactly that amount, then creates a Donation gift in RE on fund 206 /
   appeal 106 and adds the buyer to event 21 with the fee "Sweepstakes sheet (6 tickets)" (fee ID 84) × sheets, the
@@ -100,8 +105,14 @@ matching section here in the same commit, so the next session can start from thi
   `betterBB/config/give-bloomin-2026.json`. CORS allows only bloominfestival.com.
 - Price/tickets per sheet live in both `tickets.js` (display) and the betterBB config (what's charged): change both.
 - These buyers are event 21 participants, so the booth sync skips anyone the ticket form added.
-- Each paid order emails the Desk's ticket-order Notices list through `orderNote` (live since 5 Nov 2026). Buyer
-  thank-you emails are off until Microsoft 365 sending is set up on the betterBB side (needs the school's IT).
+- Each paid order emails the Desk's ticket-order Notices list through `orderNote` (live since 5 Nov 2026).
+- **Digital tickets:** each ticket bought online gets a number from the online-only series O-000001, O-000002, …
+  (never the paper books' numbers). The buyer is emailed their tickets as a PDF matching the official ticket, and
+  Regina gets one print-ready PDF each morning for the raffle drum. Made on the office Mac (betterBB
+  `reporting/bbreport/tickets.py`); sent through `ticketMail` here until Microsoft 365 (see above). `ticketMail`
+  needs the sync key, takes at most 5 addresses, answers `sent: true` (older versions answered unknown actions with
+  `ok`, so the Mac checks `sent`), and refuses when Google's daily email allowance (`MailApp` quota) is used up.
+  Gift-only thank-you emails still wait for Microsoft 365.
 - Planned: a T-shirt section on the same page (photos, size pickers, one order summary) once the shirts exist.
 
 ## Open items (as of 6 Nov 2026)
