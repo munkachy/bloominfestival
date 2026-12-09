@@ -84,10 +84,24 @@
       <p class="ap-hint">Payment is processed securely by Blackbaud for St. Bernard Preparatory School. We never see your card number. Sweepstakes tickets are not tax-deductible. Questions? Email <a href="mailto:festivals@stbernardprep.com">festivals@stbernardprep.com</a> or call 256-739-6682.</p>
     </form>
 
-    <div class="tk-done" id="tk-done" role="status" hidden>
-      <p class="bf-label">Order complete</p>
-      <h2>Thank you!</h2>
-      <p>Your payment of <strong id="tk-paid"></strong> went through, and your tickets are entered. Keep this page or your card statement as your record. Good luck in the drawing!</p>
+    <div class="tk-done" id="tk-done" role="status" tabindex="-1" hidden>
+      <div class="tk-rc-head">
+        <div>
+          <p class="bf-label">Receipt · Order complete</p>
+          <h2>Thank you, <span id="tk-r-name"></span>!</h2>
+        </div>
+        <p class="tk-rc-paid"><span class="bf-label">Paid</span><b id="tk-paid"></b></p>
+      </div>
+      <p class="tk-rc-keep" id="tk-r-keep">Your tickets are already in the drawing, so there is nothing to mail back. <strong>Please save or print this page for your records</strong>; we don't send an email receipt.</p>
+      <div class="tk-rc-tickets" id="tk-r-tickets" hidden>
+        <p class="bf-label">Your ticket numbers</p>
+        <p class="tk-rc-nums" id="tk-r-nums"></p>
+        <button class="bf-btn bf-btn-honey" id="tk-r-pdf" type="button">Download your tickets (PDF)</button>
+        <p class="tk-rc-pdfmsg" id="tk-r-pdfmsg" hidden></p>
+      </div>
+      <dl class="tk-rc-lines" id="tk-r-lines"></dl>
+      <p class="bf-muted tk-rc-fine">St. Bernard Preparatory School · 1600 St. Bernard Drive SE, Cullman, AL 35055 · 256-739-6682. Sweepstakes tickets are not tax-deductible. The drawing is Sunday, April 18, 2027, at 4:00 p.m.; you need not be present to win.</p>
+      <div class="bf-cta-row tk-rc-actions"><button class="bf-btn" id="tk-r-print" type="button">Print or save this receipt</button></div>
     </div>
   </div>
 </section>

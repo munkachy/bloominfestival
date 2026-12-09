@@ -15,7 +15,29 @@
 .tk-total b { font: 400 2rem/1 var(--bf-display); }
 .tk-msg { margin: 0; font-weight: 600; color: var(--ap-err); }
 .tk-msg[hidden] { display: none; }
-.tk-done { display: grid; gap: 12px; border: 1px solid var(--bf-rule); border-radius: 6px; background: var(--bf-card); padding: 26px; }
-.tk-done[hidden] { display: none; }
+.tk-done { display: grid; gap: 18px; border: 1px solid var(--bf-rule); border-top: 6px solid var(--bf-teal); border-radius: 6px; background: var(--bf-card); padding: 28px; }
+.tk-done[hidden], .tk-done [hidden] { display: none; }
+.tk-done:focus { outline: none; }
+.tk-rc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; }
+.tk-rc-head h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.tk-rc-paid { display: grid; justify-items: end; gap: 4px; margin: 0; }
+.tk-rc-paid b { font: 400 2.2rem/1 var(--bf-display); color: var(--bf-teal); }
+.tk-rc-keep { margin: 0; padding: 12px 16px; border-radius: 6px; background: var(--bf-paper); }
+.tk-rc-tickets { display: grid; gap: 10px; justify-items: start; padding: 18px 20px; border: 2px dashed var(--bf-honey); border-radius: 8px; background: #fffaf0; }
+.tk-rc-nums { margin: 0; font: 600 clamp(1.05rem, 4.6vw, 1.35rem)/1.35 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; }
+.tk-rc-pdfmsg { margin: 0; font-size: .95rem; color: var(--bf-ink-soft); }
+.tk-rc-lines { display: grid; margin: 0; }
+.tk-rc-lines div { display: grid; grid-template-columns: minmax(6.5em, 1fr) minmax(0, max-content); gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--bf-rule); }
+.tk-rc-lines dt { color: var(--bf-ink-soft); }
+.tk-rc-lines dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.tk-rc-lines .tk-rc-total dt, .tk-rc-lines .tk-rc-total dd { color: var(--bf-ink); font-weight: 700; }
+.tk-rc-fine { margin: 0; font-size: .9rem; }
+@media (max-width: 34em) { .tk-rc-paid { justify-items: start; } }
+@media print {
+  body * { visibility: hidden; }
+  .tk-done, .tk-done * { visibility: visible; }
+  .tk-done { position: absolute; left: 0; top: 0; width: 100%; border: 0; padding: 0; }
+  .tk-rc-actions, #tk-r-pdf, .tk-rc-pdfmsg { display: none !important; }
+}
 #tk-pay[disabled] { opacity: .6; cursor: wait; transform: none; }
 @media (max-width: 34em) { .tk-two { grid-template-columns: 1fr; } .ap-row3 { grid-template-columns: 1fr 1fr; } .ap-row3 .ap-city { grid-column: 1 / -1; } }

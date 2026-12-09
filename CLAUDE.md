@@ -106,6 +106,10 @@ matching section here in the same commit, so the next session can start from thi
 - Price/tickets per sheet live in both `tickets.js` (display) and the betterBB config (what's charged): change both.
 - These buyers are event 21 participants, so the booth sync skips anyone the ticket form added.
 - Each paid order emails the Desk's ticket-order Notices list through `orderNote` (live since 5 Nov 2026).
+- **Receipt on the page (Dec 2026), no buyer email:** when the payment is done, `#tk-done` becomes a printable receipt
+  (`receipt()` in `tickets.js`, from betterBB's `/give/web/complete` answer): name, sheets, gift, total, order code, and
+  the buyer's ticket numbers with **Download your tickets (PDF)** (POST `/give/web/tickets` with the order's code; made
+  on the office Mac). Print styles show only the receipt. The buyer's ticket email (`ticketMail`) is no longer sent.
 - **Digital tickets:** each ticket bought online gets a number from the online-only series O-000001, O-000002, …
   (never the paper books' numbers). The buyer is emailed their tickets as a PDF matching the official ticket, and
   Regina gets one print-ready PDF each morning for the raffle drum. Made on the office Mac (betterBB
