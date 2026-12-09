@@ -38,6 +38,54 @@
     btn.disabled = false;
   }
 
+  // The receipt, shown on the page instead of an emailed one (nothing personal goes through email).
+  function receipt(j) {
+    var $ = function (id) { return document.getElementById(id); };
+    $('tk-r-name').textContent = (j.name || '').split(' ')[0] || 'friend';
+    $('tk-paid').textContent = money(parseFloat(j.total));
+    var lines = [['Order date', fmtDate(j.date)], ['Name', j.name], ['Email', j.email]];
+    if (j.sheets) lines.push([j.sheets + ' sweepstakes sheet' + (j.sheets === 1 ? '' : 's') + ' (' + j.tickets_count + ' tickets)', money(parseFloat(j.sheets_total))]);
+    if (parseFloat(j.gift) > 0) lines.push(['Gift to St. Bernard Prep', money(parseFloat(j.gift))]);
+    lines.push(['Total paid by card', money(parseFloat(j.total))]);
+    lines.push(['Order code', (j.ref || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8).toUpperCase()]);
+    var dl = $('tk-r-lines'); dl.textContent = '';
+    lines.forEach(function (l, i) {
+      var row = document.createElement('div'); if (i === lines.length - 2) row.className = 'tk-rc-total';
+      var dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = l[0]; dd.textContent = l[1] || ''; row.appendChild(dt); row.appendChild(dd); dl.appendChild(row);
+    });
+    if (j.tickets && j.tickets.length) {
+      $('tk-r-nums').textContent = j.ticket_ranges.replace(/-/g, '\u2011');   // non-breaking hyphen: a number never splits
+      $('tk-r-tickets').hidden = false;
+      $('tk-r-pdf').onclick = function () { download(j.ref); };
+    } else if (parseFloat(j.gift) > 0 && !j.sheets) {
+      $('tk-r-keep').innerHTML = 'Thank you for your gift. <strong>Please save or print this page for your records</strong>; we don\'t send an email receipt.';
+    }
+    $('tk-r-print').onclick = function () { window.print(); };
+    done.hidden = false; done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function fmtDate(iso) {
+    var d = iso ? new Date(iso + 'T12:00:00') : new Date();
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+  function download(code) {
+    var b = document.getElementById('tk-r-pdf'), m = document.getElementById('tk-r-pdfmsg');
+    b.disabled = true; m.hidden = false; m.textContent = 'Making your tickets… this takes a few seconds.';
+    fetch(API + '/give/web/tickets', { method: 'POST', body: new URLSearchParams({ ref: code }) }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.blob();
+    }).then(function (blob) {
+      var a = document.createElement('a'), u = URL.createObjectURL(blob);
+      a.href = u; a.download = 'Bloomin-Festival-tickets.pdf'; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 1000);
+      m.textContent = 'Downloaded. Your ticket numbers are also on this receipt.';
+      b.disabled = false;
+    }, function () {
+      m.textContent = "We couldn't make the PDF just now. Your tickets are still in the drawing; save this page, or call " + PHONE + ' for a copy.';
+      b.disabled = false;
+    });
+  }
+
   function setup() {
     if (checkout || typeof window.BlackbaudCheckout !== 'function') return checkout;
     checkout = window.BlackbaudCheckout({
@@ -54,8 +102,7 @@
       post('complete', { ref: ref, transaction_id: id }).then(function (j) {
         if (!j._ok) { say(j.error || ('Please call ' + PHONE + '.')); btn.disabled = false; return; }
         f.hidden = true; say('');
-        document.getElementById('tk-paid').textContent = money(parseFloat(j.total));
-        done.hidden = false; done.scrollIntoView({ block: 'start' });
+        receipt(j);
       }, function () { say('We lost the connection while finishing. Please call ' + PHONE + ' so we can confirm your order. Do not pay again.'); });
     });
     if (checkout.canceled) checkout.canceled.subscribe(function () { btn.disabled = false; say(''); });
