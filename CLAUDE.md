@@ -36,7 +36,7 @@ matching section here in the same commit, so the next session can start from thi
   then the user pastes it into script.google.com and deploys a **new version** of the same deployment (the URL stays).
   `hello` → `{ready}`; actions are listed at the top of `handle_`.
 - `orderNote` (sync key): the office Mac's note to the office when a ticket order is paid. Only the total, sheet count, gift amount and status; sent to its own Notices list (Desk → Settings, script property `NOTIFY_ORDERS`, falling back to `NOTIFY` until saved). Subjects are marked [Ticket order] / [Vendor application].
-- `ticketMail` (sync key): a ticket buyer's email with their ticket PDF, or the office's daily print copy, sent for the office Mac until it can send from Microsoft 365. Carries personal details (see "Ticket orders"); stores nothing.
+- `ticketMail` (sync key): a ticket buyer's email with their ticket PDF, or the office's daily print copy, sent for the office Mac until it can send from Microsoft 365. Carries personal details (see "Ticket orders"); stores nothing. **Dec 2026:** the PDF is optional, and `from: 'store'` sends as "St. Bernard Abbey & Prep": betterBB's ornament store (stbernardprep.com, `bbreport/store.py`) uses it for the staff order notice and the buyer's confirmation (name and ship-to address pass through Google; Br. Augustine approved, 9 Dec 2026, until Microsoft 365). Answers `nopdf: true`.
 - The team password was created by the user on 30 Oct 2026. Notification addresses are set in the Desk's Settings tab.
 - The festival year rolls over automatically each May (`SEASON` in `vault.js`). Each year, update the dates, fees and
   deadline written in the pages (exhibitor page, the form's header, `map/`, the poster subtitle in `team-map.js`).
