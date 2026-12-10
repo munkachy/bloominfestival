@@ -27,7 +27,19 @@
   document.getElementById('tk-minus').addEventListener('click', function () { f.sheets.value = Math.max(0, sheets() - 1); update(); });
   document.getElementById('tk-plus').addEventListener('click', function () { f.sheets.value = Math.min(MAX, sheets() + 1); update(); });
   f.addEventListener('input', update);
-  update();
+  // Tickets in someone else's name: the two name boxes show (and are sent and required) only when ticked.
+  var other = document.getElementById('tk-for-other'), otherBox = document.getElementById('tk-other');
+  function otherUpdate() {
+    var on = other.checked && sheets() > 0;
+    otherBox.hidden = !on;
+    Array.prototype.forEach.call(otherBox.querySelectorAll('input'), function (i) { i.disabled = !on; });
+    document.getElementById('tk-other-wrap').hidden = sheets() === 0;
+  }
+  other.addEventListener('change', function () { otherUpdate(); if (other.checked) document.getElementById('tk-tfirst').focus(); });
+  f.addEventListener('input', otherUpdate);
+  document.getElementById('tk-minus').addEventListener('click', otherUpdate);
+  document.getElementById('tk-plus').addEventListener('click', otherUpdate);
+  update(); otherUpdate();
 
   function post(step, data) {
     return fetch(API + '/give/web/' + step, { method: 'POST', body: new URLSearchParams(data) })
@@ -44,6 +56,7 @@
     $('tk-r-name').textContent = (j.name || '').split(' ')[0] || 'friend';
     $('tk-paid').textContent = money(parseFloat(j.total));
     var lines = [['Order date', fmtDate(j.date)], ['Name', j.name], ['Email', j.email]];
+    if (j.ticket_name) lines.push(['Name on the tickets', j.ticket_name]);
     if (j.sheets) lines.push([j.sheets + ' sweepstakes sheet' + (j.sheets === 1 ? '' : 's') + ' (' + j.tickets_count + ' tickets)', money(parseFloat(j.sheets_total))]);
     if (parseFloat(j.gift) > 0) lines.push(['Gift to St. Bernard Prep', money(parseFloat(j.gift))]);
     lines.push(['Total paid by card', money(parseFloat(j.total))]);

@@ -52,6 +52,14 @@
             <span class="bf-muted" id="tk-count"></span>
           </div>
         </div>
+        <div class="ap-field tk-other" id="tk-other-wrap">
+          <label class="tk-check"><input type="checkbox" id="tk-for-other" name="for_other" value="1"> Put the tickets in someone else's name</label>
+          <p class="ap-hint">For example, tickets as a gift. The person on the tickets must be 19 or older. You stay the buyer and the contact for the drawing.</p>
+          <div class="tk-two" id="tk-other" hidden>
+            <div class="ap-field"><label for="tk-tfirst">First name on the tickets</label><input id="tk-tfirst" name="ticket_first" autocomplete="off" disabled required></div>
+            <div class="ap-field"><label for="tk-tlast">Last name on the tickets</label><input id="tk-tlast" name="ticket_last" autocomplete="off" disabled required></div>
+          </div>
+        </div>
         <div class="ap-field">
           <label for="tk-gift">Add a gift to St. Bernard Prep <span class="ap-opt">optional</span></label>
           <input id="tk-gift" name="gift" inputmode="decimal" placeholder="$0.00" autocomplete="off">
@@ -61,6 +69,7 @@
 
       <fieldset class="ap-sec">
         <legend><span class="ap-num">2</span>About you</legend>
+        <p class="ap-hint ap-hint-top">You, the buyer. The card you pay with can be in a different name: you'll enter the card details in Blackbaud's secure window.</p>
         <div class="tk-two">
           <div class="ap-field"><label for="tk-first">First name</label><input id="tk-first" name="first" autocomplete="given-name" required></div>
           <div class="ap-field"><label for="tk-last">Last name</label><input id="tk-last" name="last" autocomplete="family-name" required></div>
