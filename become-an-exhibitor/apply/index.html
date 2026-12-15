@@ -213,6 +213,30 @@
   </div>
 </footer>
 
+<!-- Holiday notice (Rachael Stover, 15 Dec 2026), on the exhibitor page and the application form. Shows once per visit
+     (whichever page comes first) from 19 Dec 2026 through 3 Jan 2027, then never; remove after that. -->
+<dialog id="bf-notice" class="bf-notice" aria-labelledby="bf-notice-title">
+  <h2 id="bf-notice-title">A note for applicants</h2>
+  <p>Thank you for your application. We are on holiday from December&nbsp;19th&ndash;January&nbsp;3rd. The Bloomin&rsquo; Team will get back in touch with you the first week in January. Please email <a href="mailto:ahowze@stbernardprep.com">ahowze@stbernardprep.com</a> with any questions.</p>
+  <form method="dialog"><button class="bf-btn bf-btn-honey" autofocus>OK</button></form>
+</dialog>
+<style>
+  .bf-notice { box-sizing: border-box; max-width: min(30rem, calc(100vw - 32px)); padding: 28px 26px 24px; border: 1px solid var(--bf-rule); border-radius: 18px; background: var(--bf-card); color: var(--bf-ink); text-align: center; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+  .bf-notice::backdrop { background: rgba(18, 24, 22, .55); }
+  .bf-notice h2 { margin: 0 0 10px; font: 400 1.5rem/1.2 var(--bf-display); color: var(--bf-teal); }
+  .bf-notice p { margin: 0 0 20px; font: 400 1.05rem/1.55 var(--bf-body); overflow-wrap: anywhere; }
+  .bf-notice a { color: var(--bf-teal); }
+</style>
+<script>
+  (function () {
+    var box = document.getElementById('bf-notice'), now = Date.now();
+    if (!box || !box.showModal || now < Date.parse('2026-12-19T00:00:00-06:00') || now >= Date.parse('2027-01-04T00:00:00-06:00')) return;
+    try { if (sessionStorage.getItem('bf-holiday-seen')) return; } catch (e) {}
+    box.addEventListener('close', function () { try { sessionStorage.setItem('bf-holiday-seen', '1'); } catch (e) {} });
+    box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+    box.showModal();
+  })();
+</script>
 <script src="/assets/vault.js"></script>
 <script src="/assets/apply.js?v=2"></script>
 <script>
