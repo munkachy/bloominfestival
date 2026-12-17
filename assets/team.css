@@ -271,3 +271,13 @@
 .tm-bbnew input, .tm-bbnew select { flex: none; width: 100%; min-width: 0; }
 .tm-settings #synckey { flex: 1 1 260px; min-width: 0; font-family: ui-monospace, monospace; }
 .tm-mailnote { border-left: 3px solid var(--bf-honey, #d4a64a); padding: 6px 10px; margin: 8px 0; overflow-wrap: anywhere; }
+
+/* "Email these vendors" (emailDialog in team.js) */
+.tm-mail { box-sizing: border-box; width: min(36rem, calc(100vw - 32px)); max-width: none; padding: 26px 26px 20px; border: 1px solid var(--bf-rule); border-radius: 14px; background: var(--bf-card); color: var(--bf-ink); box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+.tm-mail::backdrop { background: rgba(18, 24, 22, .55); }
+.tm-mail h2 { margin: 0 0 8px; font: 400 1.5rem/1.2 var(--bf-display); color: var(--bf-teal); }
+.tm-mail p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.tm-mail textarea { box-sizing: border-box; width: 100%; margin: 0 0 10px; padding: 10px 12px; border: 1px solid var(--bf-rule); border-radius: 8px; background: var(--bf-paper); color: var(--bf-ink); font: .92rem/1.5 var(--bf-body); resize: vertical; }
+.tm-mail-tip { color: var(--bf-ink-soft); font-size: .95rem; }
+.tm-mail-none { color: #b45309; font-size: .95rem; }
+.tm-mail .tm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }

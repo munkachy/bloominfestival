@@ -415,7 +415,7 @@
       '</div>' +
       '<div class="tm-bar"><input type="search" id="q" placeholder="Search names, businesses, crafts, emails…" value="' + esc(S.q) + '" aria-label="Search">' +
       '<label class="tm-sort"><span class="tm-sr">Sort</span><select id="sort"><option value="newest">Received: newest first</option><option value="oldest">Received: oldest first</option><option value="last">By last name</option><option value="name">By business name</option><option value="status">By status</option></select></label>' +
-      '<button type="button" class="tm-link" id="csv">Download list</button><button type="button" class="tm-link" id="print">Print list</button></div>' +
+      '<button type="button" class="tm-link" id="mail">Email these vendors</button><button type="button" class="tm-link" id="csv">Download list</button><button type="button" class="tm-link" id="print">Print list</button></div>' +
       '<ul class="tm-list" id="list"></ul>' +
       '<p class="tm-foot">Loaded ' + esc(S.loadedAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) + '. New applications appear when you press Refresh.</p>' +
       '</div><div class="tm-panel" id="panel" hidden></div>');
@@ -429,6 +429,7 @@
     $('#q').oninput = function () { S.q = this.value; drawList(); };
     $('#sort').onchange = function () { S.sort = this.value; store('bf-desk-sort', S.sort); drawList(); };
     $('#csv').onclick = downloadCsv;
+    $('#mail').onclick = emailDialog;
     $('#print').onclick = function () { window.print(); };
     wireBbLine();
     drawList();
@@ -820,6 +821,55 @@
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
     a.download = "Bloomin-Festival-" + S.season + '-vendors.csv';
     document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- email addresses of the vendors showing (Anabelle, Dec 2026) ----------
+     The Desk can't send email itself yet (that waits on Microsoft 365), so it gives the addresses of the vendors now
+     showing (chip, craft and search, exactly as in the list) to paste into BCC, or opens the team member's own email
+     program with them in BCC when the list is short enough for a mailto link. Nothing leaves the browser. */
+  function showingText() {
+    var f = S.filter, what = f === 'all' ? 'all vendors' : f === 'owes' ? 'vendors who owe a balance' : f === 'addr' ? 'vendors whose address needs checking' : '“' + (STATUS[f] || {}).label + '” vendors';
+    if (S.craft !== 'all') what += ' in ' + S.craft;
+    if (S.q.trim()) what += ' matching “' + S.q.trim() + '”';
+    return what;
+  }
+  function emailDialog() {
+    var list = visible(), seen = {}, emails = [], none = [], twice = 0;
+    list.forEach(function (v) {
+      var e = String(v.d.email || '').trim();
+      if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(e)) { none.push(titleOf(v)); return; }
+      if (seen[e.toLowerCase()]) { twice++; return; }
+      seen[e.toLowerCase()] = 1; emails.push(e);
+    });
+    var mailto = 'mailto:?bcc=' + emails.map(encodeURIComponent).join(',');
+    var fits = emails.length && mailto.length <= 1900;     // longer mailto links get cut off by some email programs
+    var dlg = document.createElement('dialog');
+    dlg.className = 'tm-mail';
+    dlg.setAttribute('aria-labelledby', 'mailh');
+    dlg.innerHTML = '<h2 id="mailh">Email these vendors</h2>' +
+      '<p>' + list.length + ' vendor' + (list.length === 1 ? '' : 's') + ' showing: ' + esc(showingText()) + '. ' +
+      (emails.length ? '<strong>' + emails.length + ' email address' + (emails.length === 1 ? '' : 'es') + '</strong>' + (twice ? ' (' + twice + ' shared by two applications, listed once)' : '') + '.' : 'No email addresses to copy.') + '</p>' +
+      (emails.length ? '<label class="tm-sr" for="maillist">Email addresses</label><textarea id="maillist" readonly rows="5">' + esc(emails.join('; ')) + '</textarea>' +
+        '<p class="tm-mail-tip">Paste them into the <strong>BCC</strong> line, so vendors don\'t see each other\'s addresses. If your email program wants someone in To, put your own address there.</p>' : '') +
+      (none.length ? '<p class="tm-mail-none">No email on file for: ' + esc(none.join(', ')) + '.</p>' : '') +
+      '<div class="tm-row">' +
+      (emails.length ? '<button type="button" class="bf-btn bf-btn-honey" id="mailcopy">Copy addresses</button>' : '') +
+      (fits ? '<a class="bf-btn" id="mailopen" href="' + esc(mailto) + '">Open in my email</a>' : '') +
+      '<button type="button" class="tm-link" id="mailclose">Close</button></div>' +
+      '<p class="tm-ok" id="mailok" role="status" hidden>Copied. Now paste them into the BCC line.</p>' +
+      (emails.length && !fits ? '<p class="tm-mail-tip">That\'s too many addresses for an email link, so copy them and paste them in.</p>' : '');
+    document.body.appendChild(dlg);
+    var close = function () { dlg.close(); };
+    dlg.addEventListener('close', function () { dlg.remove(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+    dlg.querySelector('#mailclose').onclick = close;
+    var copy = dlg.querySelector('#mailcopy');
+    if (copy) copy.onclick = function () {
+      var ta = dlg.querySelector('#maillist'), done = function () { dlg.querySelector('#mailok').hidden = false; };
+      var old = function () { ta.focus(); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, old); else old();
+    };
+    dlg.showModal();
   }
 
   /* ---------- settings ---------- */
